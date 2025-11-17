@@ -1,0 +1,24 @@
+services:
+  text-classification:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Inference mode: "local" (default) or "api"
+      - ML_MODE=local
+      # Model configuration
+      - ML_MODEL_NAME=cardiffnlp/twitter-roberta-base-sentiment
+      # API mode configuration (only used if ML_MODE=api)
+      - HUGGINGFACE_API_KEY=${HUGGINGFACE_API_KEY:-}
+      - ML_API_BASE_URL=https://api-inference.huggingface.co/models
+      - ML_API_TIMEOUT=30.0
+      # Cache configuration
+      - CACHE_SIZE=1000
+    volumes:
+      # Persist model cache so models don't re-download on container restart
+      - huggingface_cache:/root/.cache/huggingface
+    restart: unless-stopped
+
+volumes:
+  huggingface_cache:
+    driver: local
